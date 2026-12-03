@@ -1,0 +1,41 @@
+
+System & Logs
+
+• uptime — Check how long the router has been running and its load average.
+• free / df -h — Check memory (RAM) and storage/disk space.
+• top — Watch live CPU and memory usage by process.
+• logread — View system logs (add -f to follow live logs).
+• dmesg — View kernel and boot/hardware messages.
+• passwd — Change the root login password.
+• reboot — Restart the router.
+
+Networking, Wi-Fi & Firewall
+
+• ip a — List network interfaces and IP addresses.
+• ping 1.1.1.1 — Test basic network/internet connectivity.
+• /etc/init.d/network restart — Restart networking after config changes.
+• iw dev — Show wireless interfaces and connected stations.
+• wifi reload — Reload Wi-Fi settings (briefly disconnects wireless clients).
+• nft list ruleset — Inspect active firewall rules (fw4 / nftables).
+• /etc/init.d/firewall restart — Apply firewall config changes.
+• cat /tmp/dhcp.leases — View active DHCP leases (connected clients, MACs, IPs, hostnames).
+
+Configuration (uci) & Services
+
+• uci show network — Print a config file's settings (works for wireless, firewall, dhcp, system, etc.).
+• uci set network.lan.ipaddr='192.168.2.1' — Change a UCI option.
+• uci commit network — Save changes to disk so they persist.
+• /etc/init.d/<service> status|start|stop|restart|enable|disable — Manage services (like dnsmasq, uhttpd, odhcpd).
+
+Packages (opkg)
+
+• opkg update — Refresh the available package list.
+• opkg install <package> — Install a package.
+• opkg remove <package> — Remove a package.
+• opkg list-installed — List installed packages.
+
+Backup, Upgrade & Reset
+
+• sysupgrade -b /tmp/backup.tar.gz — Create a configuration backup archive.
+• sysupgrade /tmp/firmware.bin — Flash a new firmware image.
+• firstboot — Reset the router back to factory defaults (run reboot afterward).
