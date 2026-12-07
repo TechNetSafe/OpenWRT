@@ -1,0 +1,77 @@
+1. System Info & Status
+
+Check your OpenWrt version, board model, memory, and storage before making changes:
+Bash
+
+ubus call system board
+cat /etc/openwrt_release
+free -h
+df -h / /tmp
+uptime
+
+Verification: ubus call system board returns JSON containing release (your OpenWrt version) and board_name / model.
+2. Configuration Management (uci)
+
+OpenWrt stores most settings in /etc/config/ (network, wireless, dhcp, firewall, system) and manages them through the Unified Configuration Interface (uci).
+Bash
+
+# View configuration
+uci show network
+uci get wireless.@wifi-iface[0].ssid
+
+# Stage a change, inspect pending edits, and save to flash
+uci set wireless.@wifi-iface[0].ssid="MyRouter_5G"
+uci changes
+uci commit wireless
+
+Verification: Run uci changes after uci commit <config>—it should print nothing once changes are written to flash.
+3. Services & Init Scripts
+
+After editing config files or committing uci changes, reload or restart the affected service:
+Bash
+
+service network reload
+service firewall restart
+/etc/init.d/dnsmasq status
+/etc/init.d/uhttpd enable
+/etc/init.d/uhttpd start
+
+Verification: Run /etc/init.d/<service> status or check ps | grep <process> to confirm the daemon is running.
+4. Package Management (apk vs. opkg)
+
+OpenWrt 25.12+ uses apk, while OpenWrt 24.10 and earlier releases use opkg.
+
+On OpenWrt 25.12+ (apk):
+Bash
+
+apk update
+apk -U add tcpdump htop
+apk del tcpdump
+apk list -I
+
+On OpenWrt 24.10 and older (opkg):
+Bash
+
+opkg update
+opkg install tcpdump htop
+opkg remove tcpdump
+opkg list-installed
+
+Avoid Blanket Package Upgrades
+
+Do not run mass package upgrades (apk upgrade or opkg upgrade) on a router. Upgrading core libraries or wpad/hostapd packages out-of-band can cause dependency conflicts, break Wi-Fi, or prevent booting. Use firmware upgrades (sysupgrade, owut, or Attended Sysupgrade) instead.
+
+Verification: Run apk list -I | grep <pkg> (or opkg list-installed | grep <pkg>) to confirm installation or removal.
+5. Networking, Routing & Logs
+
+Inspect interfaces, active DHCP leases, firewall state, and live system logs:
+Bash
+
+ip addr show
+ip route show
+cat /tmp/dhcp.leases
+ping -c 4 1.1.1.1
+logread | tail -n 50
+logread -f
+
+Verification: ping -c 4 1.1.1.1 should show 0% packet loss when WAN routing and DNS/reachability are healthy, and logread -f should stream live kernel and daemon messages until you press Ctrl+C.
